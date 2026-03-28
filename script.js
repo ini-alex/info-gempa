@@ -1,5 +1,5 @@
 document.addEventListener('DOMContentLoaded', () => {
-    // API Endpoints BMKG
+    // API Endpoints
     const API_URL_GEMPA_DIRASAKAN = 'https://data.bmkg.go.id/DataMKG/TEWS/gempadirasakan.json';
     const API_URL_GEMPA_TERKINI = 'https://data.bmkg.go.id/DataMKG/TEWS/gempaterkini.json';
     const API_URL_AUTOGEMPA = 'https://data.bmkg.go.id/DataMKG/TEWS/autogempa.json';
@@ -7,6 +7,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const loadingEl = document.getElementById('loading');
     let currentMapInstance = null;
     let currentQuakeData = null;
+    let miniMapInstance = null;
+    let allQuakesData = [];
+    let currentTip = 0;
+    let emergencyInterval = null;
+    let tipsInterval = null;
 
     // ==========================================
     // THEME MANAGEMENT
@@ -19,9 +24,11 @@ document.addEventListener('DOMContentLoaded', () => {
             document.documentElement.removeAttribute('data-theme');
         }
         
-        // Update map tiles if exists
         if (currentMapInstance && document.getElementById('map')) {
             updateMapTileLayer(theme);
+        }
+        if (miniMapInstance && document.getElementById('mini-map')) {
+            updateMiniMapTileLayer(theme);
         }
     };
 
@@ -33,8 +40,6 @@ document.addEventListener('DOMContentLoaded', () => {
         const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
         applyTheme(newTheme);
         localStorage.setItem('theme', newTheme);
-        
-        // Haptic feedback simulation
         if (navigator.vibrate) navigator.vibrate(10);
     });
 
@@ -56,7 +61,29 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // ==========================================
-    // COLLAPSIBLE SECTIONS (iOS Style)
+    // LIVE ACTIVITY
+    // ==========================================
+    function showLiveActivity(quake) {
+        const activity = document.getElementById('live-activity');
+        if (!activity) return;
+        
+        document.getElementById('live-mag').textContent = quake.Magnitude + ' M';
+        document.getElementById('live-loc').textContent = quake.Wilayah;
+        document.getElementById('live-time').textContent = 'Baru saja';
+        
+        activity.style.display = 'block';
+        
+        setTimeout(() => {
+            activity.style.transform = 'translateX(-50%) translateY(-100px)';
+            setTimeout(() => {
+                activity.style.display = 'none';
+                activity.style.transform = '';
+            }, 600);
+        }, 10000);
+    }
+
+    // ==========================================
+    // COLLAPSIBLE SECTIONS
     // ==========================================
     function setupCollapsibles() {
         const headers = document.querySelectorAll('.ios-section-header');
@@ -67,7 +94,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 const content = document.getElementById(targetId);
                 const chevron = header.querySelector('.ios-chevron');
                 
-                // Close others (accordion behavior)
                 document.querySelectorAll('.ios-collapsible.active').forEach(openContent => {
                     if (openContent.id !== targetId) {
                         openContent.classList.remove('active');
@@ -76,11 +102,9 @@ document.addEventListener('DOMContentLoaded', () => {
                     }
                 });
                 
-                // Toggle current
                 content.classList.toggle('active');
                 chevron.classList.toggle('active');
                 
-                // Haptic feedback
                 if (navigator.vibrate) navigator.vibrate(5);
             });
         });
@@ -110,6 +134,300 @@ document.addEventListener('DOMContentLoaded', () => {
         }).addTo(currentMapInstance);
     }
 
+    function updateMiniMapTileLayer(theme) {
+        if (!miniMapInstance) return;
+        
+        const isDark = theme === 'dark';
+        const tileUrl = isDark 
+            ? 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
+            : 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png';
+        
+        miniMapInstance.eachLayer(layer => {
+            if (layer instanceof L.TileLayer) {
+                miniMapInstance.removeLayer(layer);
+            }
+        });
+        
+        L.tileLayer(tileUrl, {
+            subdomains: 'abcd',
+            maxZoom: 19
+        }).addTo(miniMapInstance);
+    }
+
+    // ==========================================
+    // STATS CALCULATION
+    // ==========================================
+    function updateStats(allQuakes) {
+        if (!allQuakes || allQuakes.length === 0) return;
+        
+        const now = new Date();
+        const last24h = allQuakes.filter(q => {
+            const quakeTime = new Date(q.DateTime);
+            return (now - quakeTime) < 24 * 60 * 60 * 1000;
+        });
+        
+        const total = last24h.length || allQuakes.length;
+        const magnitudes = allQuakes.map(q => parseFloat(q.Magnitude));
+        const maxMag = Math.max(...magnitudes);
+        const avgMag = (magnitudes.reduce((a, b) => a + b, 0) / magnitudes.length).toFixed(1);
+        
+        const regions = {};
+        allQuakes.forEach(q => {
+            const region = detectRegion(q.Wilayah);
+            regions[region] = (regions[region] || 0) + 1;
+        });
+        const mostActiveRegion = Object.entries(regions)
+            .sort((a, b) => b[1] - a[1])[0]?.[0] || '-';
+        
+        animateNumber('stat-total', total);
+        animateNumber('stat-max', maxMag.toFixed(1));
+        document.getElementById('stat-region').textContent = mostActiveRegion;
+        animateNumber('stat-avg', avgMag);
+    }
+
+    function detectRegion(wilayah) {
+        const w = wilayah.toLowerCase();
+        if (w.includes('sumatera') || w.includes('aceh') || w.includes('padang') || w.includes('medan') || w.includes('bengkulu')) return 'Sumatera';
+        if (w.includes('jawa') || w.includes('jakarta') || w.includes('bandung') || w.includes('yogyakarta') || w.includes('surabaya') || w.includes('semarang')) return 'Jawa';
+        if (w.includes('kalimantan') || w.includes('borneo')) return 'Kalimantan';
+        if (w.includes('sulawesi') || w.includes('makassar') || w.includes('manado') || w.includes('palu')) return 'Sulawesi';
+        if (w.includes('bali') || w.includes('lombok') || w.includes('ntt') || w.includes('ntb') || w.includes('kupang')) return 'Bali & NT';
+        if (w.includes('papua') || w.includes('maluku') || w.includes('ambon') || w.includes('jayapura')) return 'Papua & Maluku';
+        return 'Lainnya';
+    }
+
+    function animateNumber(id, target) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        
+        const start = 0;
+        const duration = 1000;
+        const startTime = performance.now();
+        
+        function update(currentTime) {
+            const elapsed = currentTime - startTime;
+            const progress = Math.min(elapsed / duration, 1);
+            const easeProgress = 1 - Math.pow(1 - progress, 3);
+            const current = start + (target - start) * easeProgress;
+            
+            el.textContent = typeof target === 'string' && target.includes('.') 
+                ? current.toFixed(1) 
+                : Math.floor(current);
+            
+            if (progress < 1) {
+                requestAnimationFrame(update);
+            } else {
+                el.textContent = target;
+            }
+        }
+        
+        requestAnimationFrame(update);
+    }
+
+    // ==========================================
+    // MINI MAP
+    // ==========================================
+    function initMiniMap(quakes) {
+        const container = document.getElementById('mini-map');
+        if (!container) return;
+        
+        miniMapInstance = L.map('mini-map', {
+            zoomControl: false,
+            attributionControl: false,
+            dragging: false,
+            scrollWheelZoom: false,
+            doubleClickZoom: false
+        }).setView([-2.5, 118], 4);
+        
+        const currentTheme = document.documentElement.getAttribute('data-theme');
+        const isDark = currentTheme === 'dark';
+        const tileUrl = isDark 
+            ? 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
+            : 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png';
+        
+        L.tileLayer(tileUrl, {
+            subdomains: 'abcd',
+            maxZoom: 19
+        }).addTo(miniMapInstance);
+        
+        quakes.slice(0, 30).forEach(quake => {
+            const [lat, lon] = quake.Coordinates.split(',').map(c => parseFloat(c.trim()));
+            const mag = parseFloat(quake.Magnitude);
+            const color = mag >= 5 ? '#FF3B30' : mag >= 4 ? '#FF9500' : '#007AFF';
+            
+            L.circleMarker([lat, lon], {
+                radius: Math.max(3, mag),
+                fillColor: color,
+                color: '#fff',
+                weight: 1,
+                opacity: 1,
+                fillOpacity: 0.8
+            }).addTo(miniMapInstance);
+        });
+        
+        document.getElementById('quake-count-map').textContent = `${quakes.length} gempa`;
+    }
+
+    // ==========================================
+    // TIPS CAROUSEL
+    // ==========================================
+    function rotateTips() {
+        const tips = document.querySelectorAll('.ios-tip-card');
+        const dots = document.querySelectorAll('.dot');
+        if (!tips.length) return;
+        
+        tips[currentTip].classList.remove('active');
+        tips[currentTip].classList.add('prev');
+        dots[currentTip].classList.remove('active');
+        
+        currentTip = (currentTip + 1) % tips.length;
+        
+        tips[currentTip].classList.remove('prev');
+        tips[currentTip].classList.add('active');
+        dots[currentTip].classList.add('active');
+        
+        setTimeout(() => {
+            tips.forEach((tip, i) => {
+                if (i !== currentTip) tip.classList.remove('prev');
+            });
+        }, 400);
+    }
+
+    // ==========================================
+    // TIMELINE
+    // ==========================================
+    function renderTimeline(quakes) {
+        const container = document.getElementById('activity-timeline');
+        if (!container) return;
+        
+        const recent = quakes.slice(0, 8);
+        
+        container.innerHTML = recent.map((quake, i) => {
+            const time = new Date(quake.DateTime);
+            const now = new Date();
+            const diff = Math.floor((now - time) / 60000);
+            
+            let timeText;
+            if (diff < 1) timeText = 'Baru';
+            else if (diff < 60) timeText = `${diff}m`;
+            else if (diff < 1440) timeText = `${Math.floor(diff/60)}j`;
+            else timeText = `${Math.floor(diff/1440)}h`;
+            
+            const color = parseFloat(quake.Magnitude) >= 5 ? 'var(--ios-red)' : 
+                         parseFloat(quake.Magnitude) >= 4 ? 'var(--ios-orange)' : 'var(--ios-accent)';
+            
+            return `
+                <div class="timeline-item" style="animation-delay: ${i * 0.1}s">
+                    <div class="timeline-dot" style="background: ${color}; box-shadow: 0 0 0 2px ${color}"></div>
+                    <span class="timeline-time">${timeText}</span>
+                    <span class="timeline-mag">${quake.Magnitude}</span>
+                </div>
+            `;
+        }).join('');
+    }
+
+    // ==========================================
+    // FILTER & SEARCH
+    // ==========================================
+    function setupFilters() {
+        const filterBtn = document.getElementById('filter-btn');
+        const filterPanel = document.getElementById('filter-panel');
+        const magRange = document.getElementById('mag-range');
+        const magValue = document.getElementById('mag-value');
+        const searchInput = document.getElementById('search-input');
+        
+        filterBtn?.addEventListener('click', () => {
+            const isVisible = filterPanel.style.display !== 'none';
+            filterPanel.style.display = isVisible ? 'none' : 'block';
+            if (!isVisible && navigator.vibrate) navigator.vibrate(5);
+        });
+        
+        magRange?.addEventListener('input', (e) => {
+            magValue.textContent = e.target.value + ' M';
+            filterQuakes();
+        });
+        
+        searchInput?.addEventListener('input', filterQuakes);
+        
+        document.getElementById('region-select')?.addEventListener('change', filterQuakes);
+    }
+
+    function filterQuakes() {
+        const searchTerm = document.getElementById('search-input')?.value.toLowerCase() || '';
+        const minMag = parseFloat(document.getElementById('mag-range')?.value || 0);
+        const region = document.getElementById('region-select')?.value || 'all';
+        
+        const feltList = document.getElementById('felt-quakes-list-container');
+        const majorList = document.getElementById('recent-major-quakes-list-container');
+        
+        const filterData = (quakes) => {
+            return quakes.filter(q => {
+                const matchSearch = q.Wilayah.toLowerCase().includes(searchTerm);
+                const matchMag = parseFloat(q.Magnitude) >= minMag;
+                const matchRegion = region === 'all' || detectRegion(q.Wilayah) === region;
+                return matchSearch && matchMag && matchRegion;
+            });
+        };
+        
+        const feltQuakes = allQuakesData.filter(q => parseFloat(q.Magnitude) < 5);
+        const majorQuakes = allQuakesData.filter(q => parseFloat(q.Magnitude) >= 5);
+        
+        renderQuakeList(filterData(feltQuakes), feltList);
+        renderQuakeList(filterData(majorQuakes), majorList);
+    }
+
+    // ==========================================
+    // EMERGENCY SIMULATION
+    // ==========================================
+    function setupEmergency() {
+        const btn = document.getElementById('emergency-sim-btn');
+        if (!btn) return;
+        
+        btn.addEventListener('click', () => {
+            const modal = document.getElementById('emergency-modal');
+            modal.style.display = 'flex';
+            
+            if (navigator.vibrate) {
+                navigator.vibrate([500, 200, 500, 200, 1000, 200, 1000]);
+            }
+            
+            playAlertSound();
+        });
+    }
+
+    window.stopEmergency = function() {
+        const modal = document.getElementById('emergency-modal');
+        modal.style.display = 'none';
+        if (navigator.vibrate) navigator.vibrate(0);
+        clearInterval(emergencyInterval);
+        emergencyInterval = null;
+    };
+
+    function playAlertSound() {
+        try {
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            
+            emergencyInterval = setInterval(() => {
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                oscillator.frequency.value = 800;
+                oscillator.type = 'square';
+                
+                gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+                
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 0.5);
+            }, 700);
+        } catch (e) {
+            console.log('Audio not supported');
+        }
+    }
+
     // ==========================================
     // HELPER FUNCTIONS
     // ==========================================
@@ -120,16 +438,11 @@ document.addEventListener('DOMContentLoaded', () => {
         return 'high';
     }
 
-    function formatDateTime(dateTimeStr) {
-        if (!dateTimeStr) return '-';
-        const date = new Date(dateTimeStr);
-        return date.toLocaleString('id-ID', {
-            day: 'numeric',
-            month: 'short',
-            year: 'numeric',
-            hour: '2-digit',
-            minute: '2-digit'
-        });
+    function getMagnitudeColor(mag) {
+        const m = parseFloat(mag);
+        if (m < 4) return 'var(--ios-green)';
+        if (m < 6) return 'var(--ios-orange)';
+        return 'var(--ios-red)';
     }
 
     // ==========================================
@@ -258,7 +571,6 @@ document.addEventListener('DOMContentLoaded', () => {
             </div>
         `;
         
-        // Update map coordinates pill
         const coordsEl = document.getElementById('map-coords');
         if (coordsEl) coordsEl.textContent = quake.Coordinates;
     }
@@ -268,11 +580,34 @@ document.addEventListener('DOMContentLoaded', () => {
     // ==========================================
     async function initIndexPage() {
         setupCollapsibles();
+        setupFilters();
+        setupEmergency();
+        
+        // Start tips rotation
+        tipsInterval = setInterval(rotateTips, 5000);
+        
+        // Click on dots to change tip
+        document.querySelectorAll('.dot').forEach((dot, index) => {
+            dot.addEventListener('click', () => {
+                clearInterval(tipsInterval);
+                const tips = document.querySelectorAll('.ios-tip-card');
+                const dots = document.querySelectorAll('.dot');
+                
+                tips[currentTip].classList.remove('active');
+                dots[currentTip].classList.remove('active');
+                
+                currentTip = index;
+                
+                tips[currentTip].classList.add('active');
+                dots[currentTip].classList.add('active');
+                
+                tipsInterval = setInterval(rotateTips, 5000);
+            });
+        });
         
         const latestCard = document.getElementById('latest-quake-card');
         const feltList = document.getElementById('felt-quakes-list-container');
         const majorList = document.getElementById('recent-major-quakes-list-container');
-        const lastUpdateEl = document.getElementById('last-update');
         
         try {
             const [resAuto, resFelt, resMajor] = await Promise.all([
@@ -281,25 +616,58 @@ document.addEventListener('DOMContentLoaded', () => {
                 fetch(API_URL_GEMPA_TERKINI)
             ]);
             
+            let allQuakes = [];
+            
             // Latest quake
             if (resAuto.ok) {
                 const data = await resAuto.json();
                 const quake = data.Infogempa.gempa;
                 renderLatestQuakeCard(quake, latestCard);
-                if (lastUpdateEl) lastUpdateEl.textContent = `${quake.Tanggal} ${quake.Jam}`;
+                allQuakes.push(quake);
+                
+                // Show live activity if quake is very recent (< 1 hour)
+                const quakeTime = new Date(quake.DateTime);
+                if ((new Date() - quakeTime) < 3600000) {
+                    showLiveActivity(quake);
+                }
             }
             
             // Felt quakes
             if (resFelt.ok) {
                 const data = await resFelt.json();
-                renderQuakeList(data.Infogempa.gempa.slice(0, 15), feltList);
+                const felt = data.Infogempa.gempa.slice(0, 15);
+                renderQuakeList(felt, feltList);
+                document.getElementById('felt-badge').textContent = felt.length;
+                allQuakes = allQuakes.concat(felt);
             }
             
             // Major quakes
             if (resMajor.ok) {
                 const data = await resMajor.json();
-                renderQuakeList(data.Infogempa.gempa.slice(0, 15), majorList);
+                const major = data.Infogempa.gempa.slice(0, 15);
+                renderQuakeList(major, majorList);
+                document.getElementById('major-badge').textContent = major.length;
+                allQuakes = allQuakes.concat(major);
             }
+            
+            // Remove duplicates
+            const uniqueMap = new Map();
+            allQuakes.forEach(q => {
+                if (q.DateTime) uniqueMap.set(q.DateTime, q);
+            });
+            allQuakesData = Array.from(uniqueMap.values());
+            
+            // Update stats
+            updateStats(allQuakesData);
+            
+            // Init mini map
+            initMiniMap(allQuakesData);
+            
+            // Render timeline
+            renderTimeline(allQuakesData);
+            
+            // Update last update time
+            document.getElementById('last-update').textContent = new Date().toLocaleTimeString('id-ID');
             
         } catch (error) {
             console.error('Error:', error);
@@ -337,7 +705,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (auto) allQuakes.push(auto);
             }
             
-            // Deduplicate
             const quakeMap = new Map();
             allQuakes.forEach(q => {
                 if (q.DateTime) quakeMap.set(q.DateTime, q);
@@ -367,15 +734,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 attributionControl: false
             }).setView([lat, lon], 8);
             
-            // Add zoom control to bottom right
             L.control.zoom({ position: 'bottomright' }).addTo(currentMapInstance);
             
-            // Set initial tiles
             const currentTheme = document.documentElement.getAttribute('data-theme');
             updateMapTileLayer(currentTheme);
             
-            // Custom marker
-            const markerColor = getMagnitudeClass(targetQuake.Magnitude) === 'high' ? 'var(--ios-red)' : 'var(--ios-accent)';
+            const markerColor = getMagnitudeColor(targetQuake.Magnitude);
             
             const customIcon = L.divIcon({
                 className: 'custom-marker',
@@ -401,7 +765,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 `, { closeButton: false })
                 .openPopup();
             
-            // Setup action buttons
             setupDetailActions(targetQuake);
             
         } catch (error) {
@@ -448,7 +811,6 @@ https://update-gempa.vercel.app`;
             outputBox.style.display = 'block';
             generateBtn.style.display = 'none';
             
-            // Auto select text
             setTimeout(() => {
                 textArea.select();
                 textArea.setSelectionRange(0, 99999);
@@ -477,7 +839,6 @@ https://update-gempa.vercel.app`;
                     // User cancelled
                 }
             } else {
-                // Fallback to clipboard
                 try {
                     await navigator.clipboard.writeText(text);
                     showToast('Tersalin ke clipboard (Share tidak didukung)');

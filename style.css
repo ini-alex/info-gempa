@@ -1,8 +1,7 @@
 /* ============================================
-   iOS 18 DESIGN SYSTEM
+   iOS 18 DESIGN SYSTEM - COMPLETE
    ============================================ */
 
-/* iOS Color Palette */
 :root {
   /* Light Mode - iOS 18 */
   --ios-bg: #F2F2F7;
@@ -18,20 +17,22 @@
   --ios-orange: #FF9500;
   --ios-red: #FF3B30;
   --ios-yellow: #FFCC00;
+  --ios-purple: #AF52DE;
+  --ios-teal: #5AC8FA;
   
-  /* iOS Shadows */
+  /* Shadows */
   --ios-shadow-sm: 0 1px 3px rgba(0,0,0,0.1);
   --ios-shadow-md: 0 4px 20px rgba(0,0,0,0.08);
   --ios-shadow-lg: 0 10px 40px rgba(0,0,0,0.12);
   
-  /* iOS Radius */
+  /* Radius */
   --ios-radius-sm: 8px;
   --ios-radius-md: 12px;
   --ios-radius-lg: 16px;
   --ios-radius-xl: 20px;
   --ios-radius-full: 9999px;
   
-  /* iOS Transitions */
+  /* Transitions */
   --ios-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   --ios-ease: cubic-bezier(0.4, 0.0, 0.2, 1);
 }
@@ -51,6 +52,8 @@
   --ios-orange: #FF9F0A;
   --ios-red: #FF453A;
   --ios-yellow: #FFD60A;
+  --ios-purple: #BF5AF2;
+  --ios-teal: #64D2FF;
 }
 
 /* ============================================
@@ -82,7 +85,7 @@ body {
 }
 
 /* ============================================
-   LOADING - iOS Spinner
+   LOADING
    ============================================ */
 
 .loading-overlay {
@@ -110,7 +113,94 @@ body {
 }
 
 /* ============================================
-   HEADER - iOS Glassmorphism
+   LIVE ACTIVITY / DYNAMIC ISLAND STYLE
+   ============================================ */
+
+.ios-live-activity {
+  position: fixed;
+  top: 60px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-100px);
+  z-index: 99;
+  background: rgba(0, 0, 0, 0.85);
+  backdrop-filter: blur(20px) saturate(180%);
+  border-radius: 999px;
+  padding: 12px 20px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+  animation: slideDown 0.6s var(--ios-spring) forwards;
+  min-width: 280px;
+  max-width: 90vw;
+}
+
+@keyframes slideDown {
+  to { transform: translateX(-50%) translateY(0); }
+}
+
+.live-activity-content {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: white;
+}
+
+.live-indicator {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pulse-dot {
+  width: 8px;
+  height: 8px;
+  background: #FF3B30;
+  border-radius: 50%;
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(1.2); }
+}
+
+.live-text {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  color: #FF3B30;
+}
+
+.live-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.live-mag {
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.live-loc {
+  font-size: 13px;
+  opacity: 0.8;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 140px;
+}
+
+.live-time {
+  font-size: 12px;
+  opacity: 0.6;
+  background: rgba(255,255,255,0.15);
+  padding: 4px 10px;
+  border-radius: 12px;
+  white-space: nowrap;
+}
+
+/* ============================================
+   HEADER
    ============================================ */
 
 .ios-header {
@@ -172,7 +262,6 @@ body {
   background: var(--ios-separator);
 }
 
-/* Compact Header for Detail Page */
 .ios-header-compact .header-content {
   justify-content: flex-start;
   gap: 12px;
@@ -222,7 +311,7 @@ body {
 }
 
 /* ============================================
-   HERO SECTION
+   HERO
    ============================================ */
 
 .ios-hero {
@@ -241,6 +330,60 @@ body {
   font-size: 17px;
   color: var(--ios-text-secondary);
   font-weight: 400;
+}
+
+/* ============================================
+   STATS DASHBOARD
+   ============================================ */
+
+.ios-stats-section {
+  margin-bottom: 24px;
+}
+
+.ios-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.ios-stat-card {
+  background: var(--ios-surface);
+  border-radius: var(--ios-radius-lg);
+  padding: 16px;
+  box-shadow: var(--ios-shadow-sm);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  transition: transform 0.2s var(--ios-spring);
+}
+
+.ios-stat-card:active {
+  transform: scale(0.96);
+}
+
+.stat-icon {
+  font-size: 24px;
+  margin-bottom: 8px;
+  width: 40px;
+  height: 40px;
+  background: var(--ios-surface-secondary);
+  border-radius: var(--ios-radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.stat-value {
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--ios-text-primary);
+  letter-spacing: -0.5px;
+}
+
+.stat-label {
+  font-size: 13px;
+  color: var(--ios-text-secondary);
+  margin-top: 2px;
 }
 
 /* ============================================
@@ -266,6 +409,26 @@ body {
   font-weight: 700;
   flex: 1;
   letter-spacing: -0.3px;
+}
+
+.ios-section-header-static {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 4px;
+}
+
+.ios-section-header-static h2 {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+}
+
+.ios-link {
+  color: var(--ios-accent);
+  font-size: 15px;
+  font-weight: 500;
+  text-decoration: none;
 }
 
 .ios-badge {
@@ -314,7 +477,354 @@ body {
 }
 
 /* ============================================
-   FEATURED CARD - iOS Widget Style
+   MINI MAP
+   ============================================ */
+
+.ios-mini-map-container {
+  position: relative;
+  height: 200px;
+  border-radius: var(--ios-radius-xl);
+  overflow: hidden;
+  margin-top: 12px;
+}
+
+.ios-mini-map {
+  width: 100%;
+  height: 100%;
+  background: var(--ios-surface-secondary);
+}
+
+.mini-map-overlay {
+  position: absolute;
+  bottom: 12px;
+  left: 12px;
+}
+
+/* ============================================
+   INTENSITY SCALE
+   ============================================ */
+
+.ios-intensity-scale {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+  overflow-x: auto;
+  padding: 4px;
+  scrollbar-width: none;
+}
+
+.ios-intensity-scale::-webkit-scrollbar {
+  display: none;
+}
+
+.intensity-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 70px;
+  padding: 12px 8px;
+  background: var(--ios-surface);
+  border-radius: var(--ios-radius-md);
+  box-shadow: var(--ios-shadow-sm);
+  transition: transform 0.2s;
+}
+
+.intensity-item:active {
+  transform: scale(0.95);
+}
+
+.intensity-color {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.intensity-item span {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ios-text-secondary);
+}
+
+/* ============================================
+   TIPS CAROUSEL
+   ============================================ */
+
+.ios-tips-carousel {
+  position: relative;
+  height: 160px;
+  margin-top: 12px;
+  overflow: hidden;
+}
+
+.ios-tip-card {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, var(--ios-accent) 0%, var(--ios-accent-secondary) 100%);
+  border-radius: var(--ios-radius-xl);
+  padding: 20px;
+  color: white;
+  opacity: 0;
+  transform: translateX(100%);
+  transition: all 0.4s var(--ios-spring);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.ios-tip-card.active {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.ios-tip-card.prev {
+  transform: translateX(-100%);
+}
+
+.tip-icon {
+  font-size: 32px;
+  margin-bottom: 8px;
+}
+
+.ios-tip-card h3 {
+  font-size: 18px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.ios-tip-card p {
+  font-size: 14px;
+  opacity: 0.9;
+  line-height: 1.4;
+}
+
+.carousel-dots {
+  display: flex;
+  gap: 6px;
+}
+
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ios-text-tertiary);
+  transition: all 0.3s;
+  cursor: pointer;
+}
+
+.dot.active {
+  width: 20px;
+  border-radius: 3px;
+  background: var(--ios-accent);
+}
+
+/* ============================================
+   TIMELINE
+   ============================================ */
+
+.ios-timeline {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  padding: 12px 4px;
+  margin: 0 -16px;
+  padding-left: 16px;
+  scrollbar-width: none;
+}
+
+.ios-timeline::-webkit-scrollbar {
+  display: none;
+}
+
+.timeline-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 70px;
+  text-align: center;
+  opacity: 0;
+  animation: fadeInUp 0.4s var(--ios-spring) forwards;
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.timeline-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--ios-accent);
+  border: 3px solid var(--ios-surface);
+  box-shadow: 0 0 0 2px var(--ios-accent);
+  margin-bottom: 8px;
+  position: relative;
+}
+
+.timeline-dot::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: -50px;
+  width: 50px;
+  height: 2px;
+  background: var(--ios-separator);
+  transform: translateY(-50%);
+  z-index: -1;
+}
+
+.timeline-item:first-child .timeline-dot::before {
+  display: none;
+}
+
+.timeline-time {
+  font-size: 12px;
+  color: var(--ios-text-secondary);
+  margin-bottom: 4px;
+}
+
+.timeline-mag {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ios-text-primary);
+}
+
+/* ============================================
+   SEARCH & FILTER
+   ============================================ */
+
+.ios-search-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--ios-surface-secondary);
+  border-radius: var(--ios-radius-full);
+  padding: 12px 16px;
+  margin-bottom: 12px;
+}
+
+.ios-search-bar i {
+  color: var(--ios-text-secondary);
+  font-size: 16px;
+}
+
+.ios-search-bar input {
+  flex: 1;
+  border: none;
+  background: transparent;
+  font-size: 17px;
+  color: var(--ios-text-primary);
+  outline: none;
+}
+
+.ios-search-bar input::placeholder {
+  color: var(--ios-text-secondary);
+}
+
+.ios-filter-btn {
+  width: 32px;
+  height: 32px;
+  border: none;
+  background: var(--ios-surface);
+  border-radius: 50%;
+  color: var(--ios-accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+
+.ios-filter-btn:active {
+  transform: scale(0.9);
+}
+
+.ios-filter-panel {
+  background: var(--ios-surface);
+  border-radius: var(--ios-radius-lg);
+  padding: 16px;
+  margin-bottom: 16px;
+  animation: slideDownPanel 0.3s var(--ios-ease);
+}
+
+@keyframes slideDownPanel {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.filter-group {
+  margin-bottom: 16px;
+}
+
+.filter-group:last-child {
+  margin-bottom: 0;
+}
+
+.filter-group label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ios-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 8px;
+}
+
+.filter-group input[type="range"] {
+  width: 100%;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--ios-surface-secondary);
+  outline: none;
+  -webkit-appearance: none;
+}
+
+.filter-group input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--ios-surface);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+  border: 0.5px solid var(--ios-separator);
+  cursor: pointer;
+}
+
+.filter-group select {
+  width: 100%;
+  padding: 12px;
+  border: none;
+  background: var(--ios-surface-secondary);
+  border-radius: var(--ios-radius-md);
+  font-size: 17px;
+  color: var(--ios-text-primary);
+  outline: none;
+}
+
+#mag-value {
+  display: inline-block;
+  margin-top: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ios-accent);
+}
+
+/* ============================================
+   FEATURED CARD
    ============================================ */
 
 .ios-featured-card {
@@ -442,7 +952,7 @@ body {
 }
 
 /* ============================================
-   LIST ITEMS - iOS Style
+   LIST ITEMS
    ============================================ */
 
 .ios-list {
@@ -548,7 +1058,7 @@ body {
 }
 
 /* ============================================
-   MAP - iOS Style
+   MAP
    ============================================ */
 
 .ios-map-container {
@@ -736,16 +1246,15 @@ body {
   margin-top: 12px;
 }
 
-/* Output Sheet */
 .ios-output-sheet {
   background: var(--ios-surface-secondary);
   border-radius: var(--ios-radius-xl);
   padding: 20px;
   margin-top: 16px;
-  animation: sheet-up 0.4s var(--ios-spring);
+  animation: sheetUp 0.4s var(--ios-spring);
 }
 
-@keyframes sheet-up {
+@keyframes sheetUp {
   from {
     opacity: 0;
     transform: translateY(20px);
@@ -778,6 +1287,149 @@ body {
   line-height: 1.5;
   resize: none;
   margin-bottom: 12px;
+}
+
+/* ============================================
+   EMERGENCY BUTTON
+   ============================================ */
+
+.ios-emergency-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px;
+  background: linear-gradient(135deg, #FF3B30 0%, #FF6B6B 100%);
+  border: none;
+  border-radius: var(--ios-radius-xl);
+  color: white;
+  cursor: pointer;
+  transition: transform 0.2s var(--ios-spring), box-shadow 0.2s;
+  margin-top: 12px;
+}
+
+.ios-emergency-btn:active {
+  transform: scale(0.98);
+  box-shadow: 0 4px 20px rgba(255, 59, 48, 0.4);
+}
+
+.emergency-icon {
+  width: 48px;
+  height: 48px;
+  background: rgba(255,255,255,0.2);
+  border-radius: var(--ios-radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+}
+
+.emergency-text {
+  flex: 1;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+}
+
+.emergency-title {
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.emergency-subtitle {
+  font-size: 14px;
+  opacity: 0.9;
+}
+
+/* ============================================
+   MODAL
+   ============================================ */
+
+.ios-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ios-modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0,0,0,0.8);
+  backdrop-filter: blur(10px);
+}
+
+.ios-modal-content {
+  position: relative;
+  background: var(--ios-surface);
+  border-radius: var(--ios-radius-xl);
+  padding: 32px;
+  margin: 20px;
+  text-align: center;
+  max-width: 320px;
+  animation: modalUp 0.4s var(--ios-spring);
+}
+
+@keyframes modalUp {
+  from {
+    opacity: 0;
+    transform: translateY(50px) scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.emergency-animation {
+  width: 100px;
+  height: 100px;
+  margin: 0 auto 20px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.siren-light {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle, rgba(255,59,48,0.3) 0%, transparent 70%);
+  animation: sirenPulse 1s infinite;
+  border-radius: 50%;
+}
+
+@keyframes sirenPulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.3); opacity: 0.5; }
+}
+
+.emergency-animation i {
+  font-size: 48px;
+  color: #FF3B30;
+  animation: bellShake 0.5s infinite;
+}
+
+@keyframes bellShake {
+  0%, 100% { transform: rotate(0); }
+  25% { transform: rotate(-15deg); }
+  75% { transform: rotate(15deg); }
+}
+
+.ios-modal-content h2 {
+  font-size: 22px;
+  font-weight: 800;
+  margin-bottom: 12px;
+  color: var(--ios-text-primary);
+}
+
+.ios-modal-content p {
+  font-size: 15px;
+  color: var(--ios-text-secondary);
+  margin-bottom: 24px;
+  line-height: 1.5;
 }
 
 /* ============================================
@@ -822,7 +1474,7 @@ body {
 }
 
 /* ============================================
-   TOAST NOTIFICATION
+   TOAST
    ============================================ */
 
 .ios-toast {
@@ -840,7 +1492,7 @@ body {
   opacity: 0;
   pointer-events: none;
   transition: all 0.3s var(--ios-spring);
-  z-index: 10000;
+  z-index: 10001;
 }
 
 .ios-toast.show {
@@ -884,9 +1536,17 @@ body {
     max-width: 680px;
   }
   
+  .ios-stats-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  
   .ios-map-container {
     margin: -16px 0 24px;
     border-radius: var(--ios-radius-xl);
+  }
+  
+  .ios-timeline {
+    justify-content: center;
   }
 }
 
@@ -897,5 +1557,9 @@ body {
   
   .card-magnitude-large {
     font-size: 64px;
+  }
+  
+  .ios-hero-title {
+    font-size: 28px;
   }
 }
