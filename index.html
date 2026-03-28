@@ -2,71 +2,130 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#F2F2F7" media="(prefers-color-scheme: light)" />
+    
+    <!-- iOS PWA Meta -->
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Info Gempa" />
+    
+    <!-- SEO & Social -->
     <title>Pusat Info Gempa Indonesia</title>
-
+    <meta name="description" content="Informasi gempa bumi real-time dari BMKG Indonesia" />
+    
+    <!-- Fonts: SF Pro fallback -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
     
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
+    <!-- iOS-style Loading -->
     <div id="loading" class="loading-overlay">
-        <i class="fas fa-spinner fa-spin"></i>
+        <div class="spinner"></div>
     </div>
 
-    <header>
-        <a href="index.html" class="logo">Pusat Info Gempa</a>
-        <div class="header-actions">
-            <button id="theme-toggle" class="header-btn theme-toggle" title="Ganti Tema">
-                <i class="fas fa-moon"></i>
-                <i class="fas fa-sun"></i>
+    <!-- iOS Glassmorphism Header -->
+    <header class="ios-header">
+        <div class="header-content">
+            <a href="index.html" class="logo">
+                <i class="fas fa-bolt"></i>
+                <span>Info Gempa</span>
+            </a>
+            <button id="theme-toggle" class="ios-icon-btn" aria-label="Toggle theme">
+                <i class="fas fa-circle-half-stroke"></i>
             </button>
         </div>
     </header>
 
-    <main class="container">
-        <section class="hero-section">
-            <h1>Platform Informasi Gempa Real-time</h1>
-            <p>Menyajikan data gempa bumi terkini yang dirasakan di seluruh wilayah Indonesia, langsung dari sumber terpercaya BMKG.</p>
+    <main class="ios-container">
+        
+        <!-- Hero Section iOS Style -->
+        <section class="ios-hero">
+            <h1 class="ios-hero-title">Gempa Terkini</h1>
+            <p class="ios-hero-subtitle">Data real-time dari BMKG Indonesia</p>
         </section>
 
-        
-
-        <h2 class="page-title toggle-header" data-target="latest-quake-content">
-            Gempa Terbaru <i class="fas fa-chevron-down chevron-icon active"></i>
-        </h2>
-        <div id="latest-quake-content" class="collapsible-content active">
-            <div id="latest-quake-card" class="latest-quake-card">
-                <p class="loading-text">Memuat data gempa terbaru...</p>
+        <!-- Featured Card: Gempa Terbaru (iOS Widget Style) -->
+        <section class="ios-section">
+            <div class="ios-section-header" data-target="latest-quake-content">
+                <h2>Gempa Terbaru</h2>
+                <button class="ios-chevron">
+                    <i class="fas fa-chevron-down"></i>
+                </button>
             </div>
-        </div>
-
-        
-
-        <h2 class="page-title toggle-header" data-target="felt-quakes-content">
-            15 Gempa Terakhir Dirasakan <i class="fas fa-chevron-down chevron-icon"></i>
-        </h2>
-        <div id="felt-quakes-content" class="collapsible-content">
-            <div id="felt-quakes-list-container" class="history-list">
-                <p class="loading-text">Memuat daftar gempa dirasakan...</p>
+            <div id="latest-quake-content" class="ios-collapsible active">
+                <div id="latest-quake-card" class="ios-featured-card">
+                    <div class="ios-skeleton">
+                        <div class="skeleton-line skeleton-title"></div>
+                        <div class="skeleton-line"></div>
+                        <div class="skeleton-line skeleton-short"></div>
+                    </div>
+                </div>
             </div>
-        </div>
+        </section>
 
-        
-
-        <h2 class="page-title toggle-header" data-target="recent-major-quakes-content">
-            15 Gempa Terkini (Magnitudo &ge; 5.0) <i class="fas fa-chevron-down chevron-icon"></i>
-        </h2>
-        <div id="recent-major-quakes-content" class="collapsible-content">
-            <div id="recent-major-quakes-list-container" class="history-list">
-                <p class="loading-text">Memuat daftar gempa terkini...</p>
+        <!-- List: Gempa Dirasakan -->
+        <section class="ios-section">
+            <div class="ios-section-header" data-target="felt-quakes-content">
+                <h2>Dirasakan</h2>
+                <span class="ios-badge">15</span>
+                <button class="ios-chevron">
+                    <i class="fas fa-chevron-down"></i>
+                </button>
             </div>
-        </div>
+            <div id="felt-quakes-content" class="ios-collapsible">
+                <div id="felt-quakes-list-container" class="ios-list">
+                    <div class="ios-skeleton">
+                        <div class="skeleton-item"></div>
+                        <div class="skeleton-item"></div>
+                        <div class="skeleton-item"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- List: Gempa Besar -->
+        <section class="ios-section">
+            <div class="ios-section-header" data-target="recent-major-quakes-content">
+                <h2>Magnitudo ≥ 5.0</h2>
+                <span class="ios-badge">15</span>
+                <button class="ios-chevron">
+                    <i class="fas fa-chevron-down"></i>
+                </button>
+            </div>
+            <div id="recent-major-quakes-content" class="ios-collapsible">
+                <div id="recent-major-quakes-list-container" class="ios-list">
+                    <div class="ios-skeleton">
+                        <div class="skeleton-item"></div>
+                        <div class="skeleton-item"></div>
+                        <div class="skeleton-item"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- iOS-style Footer -->
+        <footer class="ios-footer">
+            <p>Sumber data: BMKG Indonesia</p>
+            <p class="ios-footer-update">Update terakhir: <span id="last-update">-</span></p>
+        </footer>
+
     </main>
+
+    <!-- iOS-style Toast Notification -->
+    <div id="ios-toast" class="ios-toast">
+        <div class="toast-content">
+            <i class="fas fa-check-circle"></i>
+            <span id="toast-message">Berhasil</span>
+        </div>
+    </div>
 
     <script src="script.js"></script>
 </body>
