@@ -17,11 +17,14 @@ document.addEventListener('DOMContentLoaded', () => {
     // THEME MANAGEMENT
     // ==========================================
     const themeToggle = document.getElementById('theme-toggle');
+    const thIco = document.getElementById('themeIcon');
     const applyTheme = (theme) => {
         if (theme === 'dark') {
             document.documentElement.setAttribute('data-theme', 'dark');
+            thIco.innerHTML = "<i class='fas fa-moon'></i>";
         } else {
             document.documentElement.removeAttribute('data-theme');
+            thIco.innerHTML = "<i class='fas fa-sun'></i>";
         }
         
         if (currentMapInstance && document.getElementById('map')) {
@@ -74,7 +77,7 @@ document.addEventListener('DOMContentLoaded', () => {
         activity.style.display = 'block';
         
         setTimeout(() => {
-            activity.style.transform = 'translateX(-50%) translateY(-100px)';
+            activity.style.transform = 'translateX(50%) translateY(-100px)';
             setTimeout(() => {
                 activity.style.display = 'none';
                 activity.style.transform = '';

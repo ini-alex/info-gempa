@@ -87,6 +87,7 @@ body {
 /* ============================================
    LOADING
    ============================================ */
+   
 
 .loading-overlay {
   position: fixed;
@@ -122,13 +123,13 @@ body {
   left: 50%;
   transform: translateX(-50%) translateY(-100px);
   z-index: 99;
-  background: rgba(0, 0, 0, 0.85);
+  background: var(--ios-surface);
   backdrop-filter: blur(20px) saturate(180%);
   border-radius: 999px;
   padding: 12px 20px;
-  box-shadow: 0 8px 32px rgba(0,0,0,0.3);
   animation: slideDown 0.6s var(--ios-spring) forwards;
   min-width: 280px;
+  box-shadow: 0 8px 32px var(--ios-shadow-lg);
   max-width: 90vw;
 }
 
@@ -140,7 +141,7 @@ body {
   display: flex;
   align-items: center;
   gap: 12px;
-  color: white;
+  color: var(--ios-text-primary);
 }
 
 .live-indicator {
@@ -193,7 +194,7 @@ body {
 .live-time {
   font-size: 12px;
   opacity: 0.6;
-  background: rgba(255,255,255,0.15);
+  background: var(--ios-surface-secondary);
   padding: 4px 10px;
   border-radius: 12px;
   white-space: nowrap;
@@ -486,6 +487,7 @@ body {
   border-radius: var(--ios-radius-xl);
   overflow: hidden;
   margin-top: 12px;
+  z-index: 1;
 }
 
 .ios-mini-map {
@@ -1066,6 +1068,7 @@ body {
   margin: -16px -16px 20px;
   height: 280px;
   overflow: hidden;
+  z-index: 1;
 }
 
 .ios-map {
