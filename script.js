@@ -979,7 +979,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 `*Waktu:* ${quake.Tanggal} ${quake.Jam}`,
                 `*Magnitudo:* ${quake.Magnitude} M`,
                 `*Kedalaman:* ${quake.Kedalaman}`,
-                `*Koordinat:"" ${quake.Coordinates}`,
+                `*Koordinat:* ${quake.Coordinates}`,
                 `*Potensi Tsunami:* ${quake.Potensi || 'Tidak ada'}`,
                 `*Peta:* ${mapsUrl}`,
                 'Sumber: BMKG Indonesia',
