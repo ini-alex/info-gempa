@@ -3,316 +3,490 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
-    <meta name="theme-color" content="#F2F2F7" media="(prefers-color-scheme: light)" />
-    
+    <meta name="theme-color" content="#141311" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#F6F3EC" media="(prefers-color-scheme: light)" />
+
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="apple-mobile-web-app-title" content="Info Gempa" />
-    
-    <title>Pusat Info Gempa Indonesia</title>
-    <meta name="description" content="Informasi gempa bumi real-time dari BMKG Indonesia" />
-    
+    <meta name="apple-mobile-web-app-title" content="InfoGempa Archive" />
+
+    <title>Arsip Seismik — InfoGempa Earth Archive</title>
+    <meta name="description" content="Arsip dan pemantauan aktivitas seismik Indonesia real-time berdasarkan data resmi BMKG." />
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-    
     <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="archive-body">
 
-    <!-- Live Activity Banner -->
-    <div id="live-activity" class="ios-live-activity" style="display: none;">
-        <div class="live-activity-content">
-            <div class="live-indicator">
-                <span class="pulse-dot"></span>
-                <span class="live-text">LIVE</span>
+    <!-- Top Center Menu Bar & Backdrop -->
+    <div id="sidebar-backdrop" class="archive-sidebar-backdrop" aria-hidden="true"></div>
+    <aside id="archive-sidebar" class="archive-sidebar" aria-label="Navigasi Dasbor Arsip" aria-hidden="true">
+        <div class="sidebar-header">
+            <div class="sidebar-brand">
+                <span class="archive-kicker">ARCHIVE // DIRECTORY</span>
+                <span class="archive-title-inline">InfoGempa</span>
             </div>
-            <div class="live-info">
-                <span class="live-mag" id="live-mag">0.0 M</span>
+            <button type="button" id="sidebar-close-btn" class="archive-sidebar-close" aria-label="Tutup menu navigasi">
+                <i class="fas fa-xmark"></i>
+            </button>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="index.html" class="sidebar-link">
+                <span class="mono-idx">00</span>
+                <span class="sidebar-link-label">Tentang Arsip</span>
+                <i class="fas fa-house"></i>
+            </a>
+            <a href="#rekaman-terkini" class="sidebar-link">
+                <span class="mono-idx">01</span>
+                <span class="sidebar-link-label">Rekaman Terkini</span>
+                <i class="fas fa-wave-square"></i>
+            </a>
+            <a href="#peta-sebaran" class="sidebar-link">
+                <span class="mono-idx">02</span>
+                <span class="sidebar-link-label">Peta Sebaran</span>
+                <i class="fas fa-map-location-dot"></i>
+            </a>
+            <a href="#katalog-gempa" class="sidebar-link">
+                <span class="mono-idx">03</span>
+                <span class="sidebar-link-label">Katalog Gempa</span>
+                <i class="fas fa-list-ul"></i>
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <span class="mono-meta">LIVE TELEMETRY: BMKG</span>
+            <span class="mono-meta">WGS84 SEISMIC INDEX</span>
+        </div>
+    </aside>
+
+    <!-- Live Activity Dispatch Banner -->
+    <div id="live-activity" class="archive-live-banner" style="display: none;" role="status" aria-live="polite">
+        <div class="live-banner-inner">
+            <div class="live-badge-group">
+                <span class="live-beacon" aria-hidden="true"></span>
+                <span class="live-tag mono-meta">ACTIVE DISPATCH</span>
+            </div>
+            <div class="live-summary">
+                <span class="live-mag mono-num" id="live-mag">0.0 M</span>
                 <span class="live-loc" id="live-loc">Memuat...</span>
             </div>
-            <span class="live-time" id="live-time">Baru saja</span>
+            <span class="live-time mono-num" id="live-time">Baru saja</span>
         </div>
     </div>
 
-    <!-- Loading -->
-    <div id="loading" class="loading-overlay">
-        <div class="spinner"></div>
+    <!-- Loading Screen -->
+    <div id="loading" class="loading-overlay" aria-label="Memuat arsip seismik">
+        <div class="archive-loader">
+            <div class="spinner"></div>
+            <span class="mono-meta">SYNCHRONIZING BMKG FEED</span>
+        </div>
     </div>
 
-    <!-- Header -->
-    <header class="ios-header">
-        <div class="header-content">
-            <a href="index.html" class="logo">
-                <img src="./img/light.png" id="dash-logo" alt="Logo" style="height: 50px; width: auto; margin-right: 0px;">
-                <span>Info Gempa</span>
-            </a>
-            <button id="theme-toggle" class="ios-icon-btn" aria-label="Toggle theme">
-              <div id="themeIcon">
-                <i class="fas fa-sun"></i>
-                </div>
-            </button>
+    <!-- Archive Header -->
+    <header class="archive-header">
+        <div class="archive-header-inner">
+            <div class="archive-brand-group">
+                <a href="index.html" class="archive-brand" aria-label="Tentang InfoGempa Earth Archive">
+                    <img src="./light.png" id="dash-logo" alt="Logo InfoGempa" class="archive-logo-img">
+                    <div class="archive-brand-text">
+                        <span class="archive-kicker">EARTH ARCHIVE / INDONESIA</span>
+                        <span class="archive-title-inline">InfoGempa</span>
+                    </div>
+                </a>
+            </div>
+
+            <div class="archive-header-actions">
+                <a href="index.html" class="archive-quick-link">
+                    <i class="fas fa-arrow-left"></i>
+                    <span>Tentang</span>
+                </a>
+                <button id="theme-toggle" class="archive-theme-btn" type="button" aria-label="Ubah tema">
+                    <span id="themeIcon"><i class="fas fa-sun"></i></span>
+                </button>
+                <button type="button" id="sidebar-open-btn" class="archive-menu-btn" aria-label="Buka menu navigasi" aria-controls="archive-sidebar" aria-expanded="false">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
         </div>
     </header>
 
-    <main class="ios-container">
-        
-        <!-- Hero -->
-        <section class="ios-hero">
-            <h1 class="ios-hero-title">Gempa Terkini</h1>
-            <p class="ios-hero-subtitle">Data real-time BMKG Indonesia</p>
+    <main class="archive-main">
+
+        <!-- Archive Issue Hero -->
+        <section class="archive-hero-strip" aria-labelledby="dash-hero-heading">
+            <div class="archive-meta-strip">
+                <span class="archive-label-pill">SEISMIC RECORD</span>
+                <span class="archive-meta-divider">/</span>
+                <span class="mono-meta">LIVE TELEMETRY: BMKG</span>
+                <span class="archive-meta-divider">/</span>
+                <span class="mono-meta" id="hero-record-count">INDEXING RECORDS</span>
+            </div>
+
+            <div class="archive-hero-split">
+                <div>
+                    <h1 id="dash-hero-heading" class="archive-page-title">
+                        Latest Seismic Activity &amp; Archive Index
+                    </h1>
+                    <p class="archive-page-subtitle">
+                        Catatan kronologis dan spasial aktivitas gempa bumi di wilayah Indonesia berdasarkan data resmi BMKG.
+                    </p>
+                </div>
+
+                <div class="archive-hero-actions compact-actions">
+                    <button type="button" id="refresh-archive-btn" class="archive-btn archive-btn-ghost" title="Muat ulang data BMKG">
+                        <i class="fas fa-rotate-right"></i>
+                        <span>Sinkronkan</span>
+                    </button>
+                    <a href="#katalog-gempa" class="archive-btn archive-btn-primary">
+                        <span>Telusuri Katalog</span>
+                        <i class="fas fa-arrow-down"></i>
+                    </a>
+                </div>
+            </div>
         </section>
 
-        <!-- Stats Dashboard -->
-        <section class="ios-stats-section">
-            <div class="ios-stats-grid">
-                <div class="ios-stat-card">
-                    <div class="stat-icon" style="color: var(--ios-accent);">
-                        <i class="fas fa-chart-line"></i>
+        <!-- Section 01: Statistical Summary -->
+        <section class="archive-section" aria-labelledby="stats-heading">
+            <div class="archive-section-head compact-head">
+                <div class="section-index-group">
+                    <span class="section-numeral mono-num">01</span>
+                    <span class="section-tag">TELEMETRY SUMMARY</span>
+                </div>
+                <h2 id="stats-heading" class="archive-section-title-sm">Ringkasan Statistik</h2>
+            </div>
+
+            <div class="archive-stats-grid">
+                <article class="archive-stat-cell">
+                    <div class="stat-cell-meta">
+                        <span class="mono-meta">STAT-01</span>
+                        <i class="fas fa-wave-square"></i>
                     </div>
-                    <div class="stat-value" id="stat-total">-</div>
-                    <div class="stat-label">Total 24h</div>
-                </div>
-                <div class="ios-stat-card">
-                    <div class="stat-icon" style="color: var(--ios-orange);">
-                        <i class="fas fa-fire"></i>
+                    <div class="stat-cell-value mono-num" id="stat-total">-</div>
+                    <div class="stat-cell-label">Total Tercatat (24j)</div>
+                </article>
+
+                <article class="archive-stat-cell">
+                    <div class="stat-cell-meta">
+                        <span class="mono-meta">STAT-02</span>
+                        <i class="fas fa-arrow-up-right-dots"></i>
                     </div>
-                    <div class="stat-value" id="stat-max">-</div>
-                    <div class="stat-label">Terbesar</div>
-                </div>
-                <div class="ios-stat-card">
-                    <div class="stat-icon" style="color: var(--ios-green);">
-                        <i class="fas fa-map-location-dot"></i>
+                    <div class="stat-cell-value mono-num accent-mag" id="stat-max">-</div>
+                    <div class="stat-cell-label">Magnitudo Terbesar</div>
+                </article>
+
+                <article class="archive-stat-cell">
+                    <div class="stat-cell-meta">
+                        <span class="mono-meta">STAT-03</span>
+                        <i class="fas fa-map-pin"></i>
                     </div>
-                    <div class="stat-value" id="stat-region">-</div>
-                    <div class="stat-label">Wilayah Aktif</div>
-                </div>
-                <div class="ios-stat-card">
-                    <div class="stat-icon" style="color: var(--ios-purple);">
-                        <i class="fas fa-calculator"></i>
+                    <div class="stat-cell-value" id="stat-region">-</div>
+                    <div class="stat-cell-label">Wilayah Paling Aktif</div>
+                </article>
+
+                <article class="archive-stat-cell">
+                    <div class="stat-cell-meta">
+                        <span class="mono-meta">STAT-04</span>
+                        <i class="fas fa-divide"></i>
                     </div>
-                    <div class="stat-value" id="stat-avg">-</div>
-                    <div class="stat-label">Rata-rata M</div>
-                </div>
+                    <div class="stat-cell-value mono-num" id="stat-avg">-</div>
+                    <div class="stat-cell-label">Rata-rata Magnitudo</div>
+                </article>
             </div>
         </section>
 
-        <!-- Mini Map -->
-        <section class="ios-section">
-            <div class="ios-section-header-static">
-                <h2>Peta Sebaran</h2>
-                <a href="#" class="ios-link" onclick="document.getElementById('latest-quake-content').scrollIntoView({behavior: 'smooth'}); return false;">Lihat Detail</a>
+        <hr class="archive-rule">
+
+        <!-- Section 02: Featured Latest Quake + Cartographic Distribution Map -->
+        <section id="rekaman-terkini" class="archive-section" aria-labelledby="featured-heading">
+            <div class="archive-section-head compact-head">
+                <div class="section-index-group">
+                    <span class="section-numeral mono-num">02</span>
+                    <span class="section-tag">LATEST SEISMIC ACTIVITY</span>
+                </div>
+                <h2 id="featured-heading" class="archive-section-title-sm">Rekaman Utama &amp; Sebaran Spasial</h2>
             </div>
-            <div class="ios-mini-map-container">
-                <div id="mini-map" class="ios-mini-map"></div>
-                <div class="mini-map-overlay">
-                    <div class="ios-pill">
-                        <i class="fas fa-location-dot"></i>
-                        <span id="quake-count-map">Memuat...</span>
+
+            <div class="archive-featured-layout">
+                <!-- Featured Latest Quake Dossier -->
+                <div class="archive-dossier-column">
+                    <div class="archive-section-header" data-target="latest-quake-content">
+                        <span class="mono-meta">PRIMARY RECORD</span>
+                        <h3>Gempa Terbaru</h3>
+                        <button type="button" class="archive-chevron active" aria-label="Buka atau tutup detail gempa terbaru">
+                            <i class="fas fa-chevron-down"></i>
+                        </button>
                     </div>
-                </div>
-            </div>
-        </section>
 
-        <!-- Intensity Scale -->
-        <section class="ios-section">
-            <div class="ios-section-header-static">
-                <h2>Skala Intensitas</h2>
-            </div>
-            <div class="ios-intensity-scale">
-                <div class="intensity-item" data-level="I-II">
-                    <div class="intensity-color" style="background: #34C759;"></div>
-                    <span>Lemah</span>
-                </div>
-                <div class="intensity-item" data-level="III-IV">
-                    <div class="intensity-color" style="background: #FFCC00;"></div>
-                    <span>Ringan</span>
-                </div>
-                <div class="intensity-item" data-level="V-VI">
-                    <div class="intensity-color" style="background: #FF9500;"></div>
-                    <span>Sedang</span>
-                </div>
-                <div class="intensity-item" data-level="VII+">
-                    <div class="intensity-color" style="background: #FF3B30;"></div>
-                    <span>Kuat</span>
-                </div>
-            </div>
-        </section>
-
-        <!-- Tips Carousel -->
-        <section class="ios-section">
-            <div class="ios-section-header-static">
-                <h2>Tips Safety</h2>
-                <div class="carousel-dots" id="tips-dots">
-                    <span class="dot active"></span>
-                    <span class="dot"></span>
-                    <span class="dot"></span>
-                </div>
-            </div>
-            <div class="ios-tips-carousel" id="tips-carousel">
-                <div class="ios-tip-card active">
-                    <div class="tip-icon">🚨</div>
-                    <h3>Saat Gempa Terjadi</h3>
-                    <p>Tetap tenang, lindungi kepala, cari tempat berlindung di bawah meja yang kokoh.</p>
-                </div>
-                <div class="ios-tip-card">
-                    <div class="tip-icon">🚪</div>
-                    <h3>Evakuasi</h3>
-                    <p>Jangan gunakan lift. Gunakan tangga darurat. Bantu lansia & anak-anak.</p>
-                </div>
-                <div class="ios-tip-card">
-                    <div class="tip-icon">📱</div>
-                    <h3>Siapkan Emergency Kit</h3>
-                    <p>Simpan air, makanan, obat-obatan, dan power bank di tempat mudah dijangkau.</p>
-                </div>
-            </div>
-        </section>
-
-        <!-- Recent Activity Timeline -->
-        <section class="ios-section">
-            <div class="ios-section-header-static">
-                <h2>Aktivitas Terbaru</h2>
-            </div>
-            <div class="ios-timeline" id="activity-timeline">
-                <!-- Generated by JS -->
-            </div>
-        </section>
-
-        <!-- Search & Filter -->
-        <section class="ios-section">
-            <div class="ios-search-bar">
-                <i class="fas fa-search"></i>
-                <input type="text" id="search-input" placeholder="Cari wilayah..." />
-                <button class="ios-filter-btn" id="filter-btn">
-                    <i class="fas fa-sliders"></i>
-                </button>
-            </div>
-            <div class="ios-filter-panel" id="filter-panel" style="display: none;">
-                <div class="filter-group">
-                    <label>Magnitudo Minimal</label>
-                    <input type="range" id="mag-range" min="0" max="10" step="0.5" value="0">
-                    <span id="mag-value">0 M</span>
-                </div>
-                <div class="filter-group">
-                    <label>Wilayah</label>
-                    <select id="region-select">
-                        <option value="all">Semua Wilayah</option>
-                        <option value="Sumatera">Sumatera</option>
-                        <option value="Jawa">Jawa</option>
-                        <option value="Kalimantan">Kalimantan</option>
-                        <option value="Sulawesi">Sulawesi</option>
-                        <option value="Bali">Bali & Nusa Tenggara</option>
-                        <option value="Papua">Papua & Maluku</option>
-                    </select>
-                </div>
-            </div>
-        </section>
-
-        <!-- Featured: Gempa Terbaru -->
-        <section class="ios-section">
-            <div class="ios-section-header" data-target="latest-quake-content">
-                <h2>Gempa Terbaru</h2>
-                <button class="ios-chevron active">
-                    <i class="fas fa-chevron-down"></i>
-                </button>
-            </div>
-            <div id="latest-quake-content" class="ios-collapsible active">
-                <div id="latest-quake-card" class="ios-featured-card">
-                    <div class="ios-skeleton">
-                        <div class="skeleton-line skeleton-title"></div>
-                        <div class="skeleton-line"></div>
-                        <div class="skeleton-line skeleton-short"></div>
+                    <div id="latest-quake-content" class="archive-collapsible active">
+                        <div id="latest-quake-card" class="archive-featured-dossier">
+                            <div class="archive-skeleton">
+                                <div class="skeleton-line skeleton-title"></div>
+                                <div class="skeleton-line"></div>
+                                <div class="skeleton-line skeleton-short"></div>
+                            </div>
+                        </div>
                     </div>
                 </div>
-            </div>
-        </section>
 
-        <!-- List: Gempa Dirasakan -->
-        <section class="ios-section">
-            <div class="ios-section-header" data-target="felt-quakes-content">
-                <h2>Dirasakan</h2>
-                <span class="ios-badge" id="felt-badge">15</span>
-                <button class="ios-chevron">
-                    <i class="fas fa-chevron-down"></i>
-                </button>
-            </div>
-            <div id="felt-quakes-content" class="ios-collapsible">
-                <div id="felt-quakes-list-container" class="ios-list">
-                    <div class="ios-skeleton">
-                        <div class="skeleton-item"></div>
-                        <div class="skeleton-item"></div>
-                        <div class="skeleton-item"></div>
+                <!-- Cartographic Distribution Map -->
+                <div id="peta-sebaran" class="archive-map-column">
+                    <div class="archive-section-header-static">
+                        <span class="mono-meta">PETA SEBARAN EPISENTER</span>
+                        <a href="#katalog-gempa" class="archive-inline-link">Daftar Kejadian <i class="fas fa-arrow-down"></i></a>
+                    </div>
+
+                    <div class="archive-map-frame">
+                        <div id="mini-map" class="archive-mini-map"></div>
+                        <div class="archive-map-caption-bar">
+                            <span class="mono-meta"><i class="fas fa-crosshairs"></i> <span id="quake-count-map">Memuat titik...</span></span>
+                            <span class="mono-meta">DATUM: WGS84</span>
+                        </div>
+                    </div>
+
+                    <!-- Intensity Reference Bar -->
+                    <div class="archive-scale-box" aria-label="Referensi tingkat magnitudo dan intensitas">
+                        <div class="scale-box-header">
+                            <span class="mono-meta">SEISMIC SEVERITY REFERENCE</span>
+                        </div>
+                        <div class="archive-intensity-row">
+                            <div class="intensity-chip" data-level="I-II">
+                                <span class="intensity-swatch swatch-low"></span>
+                                <div>
+                                    <strong>Lemah</strong>
+                                    <small class="mono-num">&lt; 4.0 M</small>
+                                </div>
+                            </div>
+                            <div class="intensity-chip" data-level="III-IV">
+                                <span class="intensity-swatch swatch-mod"></span>
+                                <div>
+                                    <strong>Ringan</strong>
+                                    <small class="mono-num">4.0–4.9 M</small>
+                                </div>
+                            </div>
+                            <div class="intensity-chip" data-level="V-VI">
+                                <span class="intensity-swatch swatch-med"></span>
+                                <div>
+                                    <strong>Sedang</strong>
+                                    <small class="mono-num">5.0–5.9 M</small>
+                                </div>
+                            </div>
+                            <div class="intensity-chip" data-level="VII+">
+                                <span class="intensity-swatch swatch-high"></span>
+                                <div>
+                                    <strong>Kuat</strong>
+                                    <small class="mono-num">&ge; 6.0 M</small>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- List: Gempa Besar -->
-        <section class="ios-section">
-            <div class="ios-section-header" data-target="recent-major-quakes-content">
-                <h2>Magnitudo ≥ 5.0</h2>
-                <span class="ios-badge" id="major-badge">15</span>
-                <button class="ios-chevron">
-                    <i class="fas fa-chevron-down"></i>
-                </button>
+        <hr class="archive-rule">
+
+        <!-- Section 03: Historical / Recent Chronological Timeline -->
+        <section class="archive-section" aria-labelledby="timeline-heading">
+            <div class="archive-section-head compact-head">
+                <div class="section-index-group">
+                    <span class="section-numeral mono-num">03</span>
+                    <span class="section-tag">HISTORICAL RECORDS</span>
+                </div>
+                <h2 id="timeline-heading" class="archive-section-title-sm">Kronologi Aktivitas Terbaru</h2>
             </div>
-            <div id="recent-major-quakes-content" class="ios-collapsible">
-                <div id="recent-major-quakes-list-container" class="ios-list">
-                    <div class="ios-skeleton">
-                        <div class="skeleton-item"></div>
-                        <div class="skeleton-item"></div>
-                        <div class="skeleton-item"></div>
+
+            <div class="archive-timeline-strip" id="activity-timeline" aria-label="Linimasa aktivitas gempa terbaru">
+                <!-- Populated by JS -->
+            </div>
+        </section>
+
+        <hr class="archive-rule">
+
+        <!-- Section 04: Search, Filter & Indexed Quake Catalogs -->
+        <section id="katalog-gempa" class="archive-section" aria-labelledby="catalog-heading">
+            <div class="archive-section-head compact-head">
+                <div class="section-index-group">
+                    <span class="section-numeral mono-num">04</span>
+                    <span class="section-tag">ARCHIVE INDEX &amp; FILTER</span>
+                </div>
+                <h2 id="catalog-heading" class="archive-section-title-sm">Indeks &amp; Pencarian Rekaman</h2>
+            </div>
+
+            <!-- Search & Filter Toolbar -->
+            <div class="archive-filter-toolbar">
+                <div class="archive-search-box">
+                    <i class="fas fa-magnifying-glass"></i>
+                    <input type="text" id="search-input" placeholder="Cari wilayah, kota, atau episenter..." aria-label="Cari wilayah gempa" />
+                    <button type="button" class="archive-filter-toggle" id="filter-btn" aria-expanded="false" aria-controls="filter-panel">
+                        <i class="fas fa-sliders"></i>
+                        <span>Filter</span>
+                    </button>
+                </div>
+
+                <div class="archive-filter-panel" id="filter-panel" style="display: none;">
+                    <div class="filter-panel-grid">
+                        <div class="filter-field">
+                            <div class="filter-field-top">
+                                <label for="mag-range">Magnitudo Minimal</label>
+                                <span id="mag-value" class="mono-num">0 M</span>
+                            </div>
+                            <input type="range" id="mag-range" min="0" max="10" step="0.5" value="0">
+                        </div>
+
+                        <div class="filter-field">
+                            <label for="region-select">Wilayah Geografis</label>
+                            <select id="region-select">
+                                <option value="all">Semua Wilayah</option>
+                                <option value="Sumatera">Sumatera</option>
+                                <option value="Jawa">Jawa</option>
+                                <option value="Kalimantan">Kalimantan</option>
+                                <option value="Sulawesi">Sulawesi</option>
+                                <option value="Bali">Bali &amp; Nusa Tenggara</option>
+                                <option value="Papua">Papua &amp; Maluku</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Catalog 04A: Gempa Dirasakan -->
+            <div class="archive-catalog-block">
+                <div class="archive-section-header" data-target="felt-quakes-content">
+                    <span class="mono-meta">CAT-A</span>
+                    <h3>Gempa Dirasakan</h3>
+                    <span class="archive-count-badge mono-num" id="felt-badge">15</span>
+                    <button type="button" class="archive-chevron" aria-label="Buka atau tutup daftar gempa dirasakan">
+                        <i class="fas fa-chevron-down"></i>
+                    </button>
+                </div>
+                <div id="felt-quakes-content" class="archive-collapsible">
+                    <div id="felt-quakes-list-container" class="archive-record-list">
+                        <div class="archive-skeleton">
+                            <div class="skeleton-item"></div>
+                            <div class="skeleton-item"></div>
+                            <div class="skeleton-item"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Catalog 04B: Gempa Magnitudo >= 5.0 -->
+            <div class="archive-catalog-block">
+                <div class="archive-section-header" data-target="recent-major-quakes-content">
+                    <span class="mono-meta">CAT-B</span>
+                    <h3>Magnitudo &ge; 5.0</h3>
+                    <span class="archive-count-badge mono-num" id="major-badge">15</span>
+                    <button type="button" class="archive-chevron" aria-label="Buka atau tutup daftar gempa magnitudo 5.0 ke atas">
+                        <i class="fas fa-chevron-down"></i>
+                    </button>
+                </div>
+                <div id="recent-major-quakes-content" class="archive-collapsible">
+                    <div id="recent-major-quakes-list-container" class="archive-record-list">
+                        <div class="archive-skeleton">
+                            <div class="skeleton-item"></div>
+                            <div class="skeleton-item"></div>
+                            <div class="skeleton-item"></div>
+                        </div>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- Emergency Simulation -->
-        <section class="ios-section">
-            <div class="ios-section-header-static">
-                <h2>Simulasi Darurat</h2>
+        <hr class="archive-rule">
+
+        <!-- Section 05: Field Briefing & Emergency Simulation -->
+        <section class="archive-section" aria-labelledby="briefing-heading">
+            <div class="archive-section-head compact-head">
+                <div class="section-index-group">
+                    <span class="section-numeral mono-num">05</span>
+                    <span class="section-tag">FIELD PROTOCOL</span>
+                </div>
+                <h2 id="briefing-heading" class="archive-section-title-sm">Panduan Keselamatan &amp; Uji Alarm</h2>
             </div>
-            <button class="ios-emergency-btn" id="emergency-sim-btn">
-                <div class="emergency-icon">
-                    <i class="fas fa-bell"></i>
+
+            <div class="archive-briefing-grid">
+                <div class="archive-tips-box">
+                    <div class="tips-box-top">
+                        <span class="mono-meta">SAFETY BRIEFING</span>
+                        <div class="carousel-dots" id="tips-dots" aria-label="Pilih panduan keselamatan">
+                            <button type="button" class="dot active" aria-label="Panduan 1"></button>
+                            <button type="button" class="dot" aria-label="Panduan 2"></button>
+                            <button type="button" class="dot" aria-label="Panduan 3"></button>
+                        </div>
+                    </div>
+
+                    <div class="archive-tips-carousel" id="tips-carousel">
+                        <div class="archive-tip-slide active">
+                            <span class="tip-mono mono-meta">PROTOCOL 01 // INDOOR</span>
+                            <h3>Saat Gempa Terjadi</h3>
+                            <p>Tetap tenang, lindungi kepala, dan berlindung di bawah meja atau struktur yang kokoh hingga guncangan mereda.</p>
+                        </div>
+                        <div class="archive-tip-slide">
+                            <span class="tip-mono mono-meta">PROTOCOL 02 // EVACUATION</span>
+                            <h3>Evakuasi Aman</h3>
+                            <p>Jangan gunakan lift. Gunakan tangga darurat secara tertib dan bantu lansia, anak-anak, serta penyandang disabilitas.</p>
+                        </div>
+                        <div class="archive-tip-slide">
+                            <span class="tip-mono mono-meta">PROTOCOL 03 // PREPAREDNESS</span>
+                            <h3>Siapkan Emergency Kit</h3>
+                            <p>Sediakan air minum, makanan tahan lama, obat-obatan dasar, senter, dan power bank di lokasi yang mudah dijangkau.</p>
+                        </div>
+                    </div>
                 </div>
-                <div class="emergency-text">
-                    <span class="emergency-title">Uji Siren Gempa</span>
-                    <span class="emergency-subtitle">Ketuk untuk simulasi alarm</span>
+
+                <div class="archive-drill-box">
+                    <span class="mono-meta">DRILL SIMULATION</span>
+                    <h3>Simulasi Siren Darurat</h3>
+                    <p>Uji sinyal peringatan dan getaran perangkat untuk latihan kesiapsiagaan mandiri.</p>
+                    <button type="button" class="archive-drill-btn" id="emergency-sim-btn">
+                        <span class="drill-btn-left">
+                            <i class="fas fa-bell"></i>
+                            <span>
+                                <strong>Uji Siren Gempa</strong>
+                                <small>Ketuk untuk memulai simulasi alarm</small>
+                            </span>
+                        </span>
+                        <i class="fas fa-chevron-right"></i>
+                    </button>
                 </div>
-                <i class="fas fa-chevron-right"></i>
-            </button>
+            </div>
         </section>
 
-        <!-- Footer -->
-        <footer class="ios-footer">
-            <p>Sumber data: BMKG Indonesia</p>
-            <p class="ios-footer-update">Update: <span id="last-update">-</span></p>
+        <!-- Archive Footer -->
+        <footer class="archive-footer compact-footer">
+            <div class="archive-footer-bar">
+                <span class="mono-meta">SUMBER DATA: BMKG INDONESIA (TEWS)</span>
+                <span class="mono-meta">PEMUTAKHIRAN TERAKHIR: <strong id="last-update">-</strong></span>
+            </div>
         </footer>
 
     </main>
 
-    <!-- Toast -->
-    <div id="ios-toast" class="ios-toast">
+    <!-- Toast Notification -->
+    <div id="ios-toast" class="archive-toast" role="status" aria-live="polite">
         <div class="toast-content">
             <i class="fas fa-check-circle"></i>
             <span id="toast-message">Berhasil</span>
         </div>
     </div>
 
-    <!-- Emergency Modal -->
-    <div id="emergency-modal" class="ios-modal" style="display: none;">
-        <div class="ios-modal-backdrop"></div>
-        <div class="ios-modal-content">
+    <!-- Emergency Simulation Modal -->
+    <div id="emergency-modal" class="archive-modal" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="emergency-modal-title">
+        <div class="archive-modal-backdrop"></div>
+        <div class="archive-modal-sheet">
             <div class="emergency-animation">
                 <div class="siren-light"></div>
-                <i class="fas fa-bell fa-shake"></i>
+                <i class="fas fa-bell"></i>
             </div>
-            <h2>🚨 SIMULASI ALARM</h2>
-            <p>Ini adalah simulasi. Pada kondisi nyata, segera evakuasi ke tempat aman!</p>
-            <button class="ios-button ios-button-primary ios-button-full" onclick="stopEmergency()">
+            <span class="mono-meta">SIMULATION MODE</span>
+            <h2 id="emergency-modal-title">Simulasi Alarm Gempa</h2>
+            <p>Ini adalah simulasi latihan kesiapsiagaan. Pada kondisi nyata, segera lakukan perlindungan diri dan evakuasi ke tempat aman.</p>
+            <button type="button" class="archive-btn archive-btn-primary archive-btn-block" onclick="stopEmergency()">
                 Matikan Alarm
             </button>
         </div>
