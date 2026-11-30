@@ -974,15 +974,17 @@ document.addEventListener('DOMContentLoaded', () => {
             const mapsUrl = `https://maps.google.com/?q=${lat},${lon}`;
 
             return [
-                'INFO GEMPA BUMI — EARTH ARCHIVE',
-                `Lokasi: ${quake.Wilayah}`,
-                `Waktu: ${quake.Tanggal} ${quake.Jam}`,
-                `Magnitudo: ${quake.Magnitude} M`,
-                `Kedalaman: ${quake.Kedalaman}`,
-                `Koordinat: ${quake.Coordinates}`,
-                `Potensi Tsunami: ${quake.Potensi || 'Tidak ada'}`,
-                `Peta: ${mapsUrl}`,
-                'Sumber: BMKG Indonesia'
+                '`INFO GEMPA BUMI — EARTH ARCHIVE`',
+                `*Lokasi:* ${quake.Wilayah}`,
+                `*Waktu:* ${quake.Tanggal} ${quake.Jam}`,
+                `*Magnitudo:* ${quake.Magnitude} M`,
+                `*Kedalaman:* ${quake.Kedalaman}`,
+                `*Koordinat:"" ${quake.Coordinates}`,
+                `*Potensi Tsunami:* ${quake.Potensi || 'Tidak ada'}`,
+                `*Peta:* ${mapsUrl}`,
+                'Sumber: BMKG Indonesia',
+                `*Informasi Rinci:* https://infogempa.lexxa.site/info-gempa.html?id=${encodeURIComponent(quake.DateTime)}`,
+                '\n*Pantau gempa lainnya pada website INFOGEMPA!*\nhttps://infogempa.lexxa.site/'
             ].join('\n');
         };
 
